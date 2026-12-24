@@ -1,0 +1,82 @@
+blueprint:
+  name: "DSC Neo: skicka larmhändelse till mobilen"
+  description: >-
+    Skickar texten från sensorn "Senaste sektionslarm" eller
+    "Senaste till-/frånkoppling" som notis till en telefon med
+    Home Assistant-appen. Skapa en automation per sensor.
+  domain: automation
+  homeassistant:
+    min_version: "2024.11.0"
+  input:
+    sensor:
+      name: Larmsensor
+      description: Välj "Senaste sektionslarm" eller "Senaste till-/frånkoppling".
+      selector:
+        entity:
+          filter:
+            - integration: dsc_neo_itv2
+              domain: sensor
+    telefon:
+      name: Telefon
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    omrade:
+      name: Område
+      description: Områdets nummer. 0 betyder alla områden.
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 8
+          mode: box
+    personer:
+      name: Bara när ingen av dessa är hemma
+      description: Lämna tomt för att alltid skicka. Rekommenderas för sektionslarm.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: person
+
+mode: queued
+max: 10
+
+variables:
+  valt_omrade: !input omrade
+  valda_personer: !input personer
+
+triggers:
+  - trigger: state
+    entity_id: !input sensor
+    not_from:
+      - unavailable
+      - unknown
+    not_to:
+      - unavailable
+      - unknown
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ valt_omrade | int(0) == 0
+         or trigger.to_state.attributes.omrade_nummer == valt_omrade | int(0) }}
+  - condition: template
+    value_template: "{{ valda_personer | select('is_state', 'home') | list | length == 0 }}"
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input telefon
+    title: >-
+      {{ trigger.to_state.attributes.instans }}:
+      {{ trigger.to_state.attributes.typ if trigger.to_state.attributes.typ is defined else 'Larm' }}
+      {{ trigger.to_state.attributes.omrade }}
+    message: "{{ trigger.to_state.state }}"
+    data:
+      ttl: 0
+      priority: high
+      channel: Larm
+      importance: high
