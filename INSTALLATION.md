@@ -30,7 +30,7 @@ Paketet innehåller inga koder, nycklar, integrations-ID eller namn från någon
 
 - **Provat på riktigt:** anslutning, sektioner, områden samt till- och frånkoppling med kod.
 - **Bara provat i simulering:** texten vid sektionslarm.
-- **Rev2:** automatisk kortregistrering och områdesfiltrering testade i simulering. Inte ännu verifierat på en riktig installation.
+- **Rev3:** automatisk kortregistrering, områdesfiltrering och knappsatsstyrning testade i simulering. Inte ännu verifierat på en riktig installation.
 - **Inte provat:** förstagångsinstallation av just det här paketet i en tom Home Assistant, och notismallen.
 
 ## 1. Förberedelser
@@ -131,17 +131,17 @@ Byt namn på integrationens post, till exempel till "Sommarhuset": **Enheter och
 
 ## 6. Installera displaykort och knappsats (valfritt)
 
-Displaykortet är inte en del av LawPauls integration. Det visar status och har bara bläddringsknappar. Larmet styrs med Home Assistants egen larmpanel.
+Displaykortet är inte en del av LawPauls ursprungliga integration. Välj Minimal för status och bläddring eller Full för status och HS2LCD-inspirerad knappsats.
 
-1. Installera eller uppdatera integrationen till Rev2. När minst en panel är konfigurerad och integrationen är laddad registreras det medföljande DSC LCD v1.2.0 automatiskt. Vid uppdatering av en befintlig integration behöver Home Assistant startas om.
-2. Uppdatera webbläsaren (Ctrl+F5). Om kortet redan installerats via det separata DSC LCD-repot, avinstallera endast den separata **Dashboard**-installationen när Rev2 är laddad. Har du en gammal manuellt registrerad JavaScript-resurs för kortet, ta bort just den resursen, inte själva korten i kontrollpanelen. Ladda inte båda versionerna samtidigt.
+1. Installera eller uppdatera integrationen till Rev3. När minst en panel är konfigurerad och integrationen är laddad registreras det medföljande DSC LCD v1.3.0 automatiskt. Vid uppdatering av en befintlig integration behöver Home Assistant startas om.
+2. Uppdatera webbläsaren (Ctrl+F5). Om kortet redan installerats via det separata DSC LCD-repot, avinstallera endast den separata **Dashboard**-installationen när Rev3 är laddad. Har du en gammal manuellt registrerad JavaScript-resurs för kortet, ta bort just den resursen, inte själva korten i kontrollpanelen. Ladda inte båda versionerna samtidigt.
 3. Redigera kontrollpanelen och välj **Lägg till kort > DSC LCD**. Välj larmområde i redigeraren, eller lämna tomt för samtliga områden på en panel. Vill du välja en panel med flera områden kan du slå på **Visa alla områden på vald panel**. Alternativt anger du:
 
 ```yaml
 type: custom:dsc-lcd-card
 ```
 
-4. Lägg till en larmpanel per område. Byt till dina egna entiteter:
+4. Vill du använda Home Assistants vanliga larmpanel i stället, lägg till en per område. Byt till dina egna entiteter:
 
 ```yaml
 type: alarm-panel
@@ -160,7 +160,9 @@ entity: alarm_control_panel.mitt_omrade
 all_areas: false
 ```
 
-Sätt `all_areas: true` för att visa alla områden på den valda panelen. Utan `entity` visas alla områden om installationen har en enda panel. Det [separata kort-repot](https://github.com/Casca80/dsc-lcd-card) finns kvar för äldre integrationsversioner; det behövs inte tillsammans med Rev2.
+Välj **Layout: Full – LCD och knappsats** för att få knappsatsen. Du kan även ange `layout: full` i YAML. Minimal (`layout: minimal`) är standard. Den fulla knappsatsens alla till- och frånkopplingsåtgärder gäller de valda områdena; bläddring ändrar inte tillhörigheten. Ange din 4- eller 6-siffriga kod, välj Skalskydd, Tillkoppla eller Frånkoppla och bekräfta. `*` raderar koden och `#` väljer frånkoppling. Kod sparas inte i kortets konfiguration eller webbläsarlagring, men tjänsteanrop kan förekomma i HA:s historik. Brand-, hjälp-, överfalls- och övriga ej implementerade knappar är inaktiva. Inga automatiska omförsök görs. Vid global styrning måste koden vara behörig för alla berörda områden; kontrollera varje område efter en begäran.
+
+Sätt `all_areas: true` för att visa alla områden på den valda panelen. Utan `entity` visas alla områden om installationen har en enda panel. Det [separata kort-repot](https://github.com/Casca80/dsc-lcd-card) finns kvar för äldre integrationsversioner; det behövs inte tillsammans med Rev3.
 
 Klar och Tillkopplat gäller området som visas. Fel och nätspänning gäller hela larmet. En sektion som öppnas visas direkt. I viloläge växlar displayen mellan första området och alla öppna sektioner, och ett område som larmar visas alltid först. Bläddring avslutas efter 60 sekunder.
 

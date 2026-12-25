@@ -15,7 +15,7 @@ _LOGGER = logging.getLogger(__name__)
 # Serve only the packaged static directory, never HA configuration files.
 STATIC_URL = f"/{DOMAIN}/lcd"
 STATIC_DIR = Path(__file__).parent / "www"
-CARD_VERSION = "1.2.0"
+CARD_VERSION = "1.3.0"
 SCRIPT_URL = f"{STATIC_URL}/dsc-lcd-card.js?v={CARD_VERSION}"
 DATA_KEY = f"{DOMAIN}_lcd_frontend"
 
