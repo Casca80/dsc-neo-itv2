@@ -1,11 +1,12 @@
 """Auto-detect config flow for DSC Neo ITv2.
 
 Flow:
-  1. ``user``: listener host + port form
-  2. ``wait``: start a one-shot listener; wait for a panel to connect;
+  1. ``user``: installation instructions, no listener or timer
+  2. ``listener``: listener host + port form
+  3. ``wait``: start a one-shot listener; wait for a panel to connect;
                   capture its Integration ID; advance once the handshake
                   reaches the OpenSession step
-  3. ``confirm``: show captured Integration ID; let user enter (or accept
+  4. ``confirm``: show captured Integration ID; let user enter (or accept
                   the default) Type 2 access code + optional stored PIN;
                   finalise the entry
 """
@@ -290,9 +291,20 @@ class DscNeoItV2ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             description_placeholders={"reason": self._reauth_reason or ""},
         )
 
-    # ---- step 1: listener config ----
+    # ---- step 1: installation instructions ----
 
     async def async_step_user(self, user_input: dict | None = None) -> FlowResult:
+        """Show preparation instructions before collecting any settings."""
+        if user_input is not None:
+            return await self.async_step_listener()
+
+        return self.async_show_form(
+            step_id="user", data_schema=vol.Schema({}),
+        )
+
+    # ---- step 2: listener config ----
+
+    async def async_step_listener(self, user_input: dict | None = None) -> FlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
             self._host = (user_input.get(CONF_HOST) or DEFAULT_HOST).strip()
@@ -325,10 +337,10 @@ class DscNeoItV2ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Required(CONF_PORT, default=self._port): _PORT_SELECTOR,
         })
         return self.async_show_form(
-            step_id="user", data_schema=schema, errors=errors,
+            step_id="listener", data_schema=schema, errors=errors,
         )
 
-    # ---- step 2: wait for panel connection ----
+    # ---- step 3: wait for panel connection ----
 
     async def async_step_wait(self, user_input: dict | None = None) -> FlowResult:
         """Bind the listener and wait until a panel connects.
@@ -374,7 +386,7 @@ class DscNeoItV2ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._probe_task = None
         return await self.async_step_confirm()
 
-    # ---- step 3: confirm + capture access codes ----
+    # ---- step 4: confirm + capture access codes ----
 
     async def async_step_confirm(self, user_input: dict | None = None) -> FlowResult:
         if self._integration_id is None:

@@ -105,10 +105,11 @@ recorder:
 
 Gå till **Inställningar > Enheter och tjänster > Lägg till integration > DSC PowerSeries Neo (ITv2)**.
 
-1. Lämna adressen `0.0.0.0` och porten `3072`, om du inte valde en annan port i panelen.
-2. Vänta på panelen, högst två minuter. Stegen som visas är en kort sammanfattning av avsnitt 2 och 3. Ansluter den inte: gå in i och ut ur installatörsprogrammeringen.
-3. Kontrollera att integrations-ID:t stämmer med `[851][422]`.
-4. Fyll i koderna:
+1. Läs installationsinformationen och välj rätt, ledig integrationsgrupp. Ingen anslutningstimer har startat. Klicka på Skicka för att gå vidare.
+2. Lämna lyssnaradressen `0.0.0.0` och porten `3072`, om du inte valde en annan port i panelen. På panelen ska Home Assistants faktiskt tilldelade IP-adress användas, inte `0.0.0.0`.
+3. När du skickat lyssnarinställningarna börjar anslutningssökningen (högst två minuter). Slutför panelens inställningar enligt avsnitt 2 och 3 och lämna installatörsprogrammeringen enligt manualen. Klicka på Skicka för att kontrollera anslutningen.
+4. Kontrollera att integrations-ID:t stämmer med `[851][422]`.
+5. Fyll i koderna:
 
 | Fält | Fyll i |
 |---|---|
