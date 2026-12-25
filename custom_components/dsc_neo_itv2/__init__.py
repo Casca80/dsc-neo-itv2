@@ -8,6 +8,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.typing import ConfigType
 import voluptuous as vol
 
 from .const import (
@@ -26,8 +27,11 @@ from .const import (
 from .coordinator import DscNeoConfigEntry, DscNeoCoordinator
 from .dsc_itv2.messages import ModuleControlActivateFAP
 from .dsc_itv2.session import ConnectionSettings
+from .lcd_frontend import async_register_lcd, async_setup_lcd, async_unregister_lcd
 
 _LOGGER = logging.getLogger(__name__)
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 PLATFORMS: list[Platform] = [
     Platform.ALARM_CONTROL_PANEL,
@@ -96,6 +100,12 @@ _FAP_TYPE_MAP = {"fire": 0, "auxiliary": 1, "panic": 2}
 # ---------------------------------------------------------------------------
 
 
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Serve the bundled dashboard card once per Home Assistant run."""
+    await async_setup_lcd(hass)
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: DscNeoConfigEntry) -> bool:
     """Set up DSC Neo ITv2 from a config entry."""
     data = entry.data
@@ -129,6 +139,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DscNeoConfigEntry) -> bo
     # Register services once (idempotent across multiple config entries;
     # service handlers route via the ``entry_id`` parameter).
     _async_register_services(hass)
+    async_register_lcd(hass, entry.entry_id)
     return True
 
 
@@ -153,6 +164,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: DscNeoConfigEntry) -> b
     ]
     if not remaining:
         _async_unregister_services(hass)
+    if unload_ok:
+        async_unregister_lcd(hass, entry.entry_id)
     return unload_ok
 
 

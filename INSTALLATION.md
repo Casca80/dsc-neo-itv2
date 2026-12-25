@@ -11,7 +11,7 @@ Licens: GPL-3.0-or-later, samma som originalet. Den som sprider paketet vidare s
 | Fil eller mapp | Vad det är |
 |---|---|
 | `custom_components/dsc_neo_itv2/` | Integrationen |
-| `www/dsc-lcd-card.js` | Displaykort (valfritt) |
+| `custom_components/dsc_neo_itv2/www/dsc-lcd-card.js` | Inbyggt displaykort, registreras automatiskt |
 | `blueprints/automation/dsc_neo_itv2/larmnotis.yaml` | Mall för notiser till mobilen (valfri) |
 | `LICENSE` | GPL-3.0 |
 
@@ -30,6 +30,7 @@ Paketet innehåller inga koder, nycklar, integrations-ID eller namn från någon
 
 - **Provat på riktigt:** anslutning, sektioner, områden samt till- och frånkoppling med kod.
 - **Bara provat i simulering:** texten vid sektionslarm.
+- **Rev2:** automatisk kortregistrering och områdesfiltrering testade i simulering. Inte ännu verifierat på en riktig installation.
 - **Inte provat:** förstagångsinstallation av just det här paketet i en tom Home Assistant, och notismallen.
 
 ## 1. Förberedelser
@@ -88,8 +89,8 @@ Lämna installatörsprogrammeringen enligt panelens manual. LawPauls uppgifter g
 
 Installera inte från LawPauls förråd i HACS. Då får du originalet utan ändringarna, och en uppdatering därifrån skriver över den här versionen. Finns originalet redan i HACS, ta bort det där först. Säkerhetskopiera också mappen `/config/custom_components/dsc_neo_itv2/` om den finns.
 
-1. Packa upp zipfilen och kopiera mappen `custom_components/dsc_neo_itv2/` till `/config/custom_components/dsc_neo_itv2/`.
-2. Kontrollera att `/config/custom_components/dsc_neo_itv2/manifest.json` finns, så att mappen inte har hamnat dubbelt.
+1. [Öppna integrationsrepot i Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Casca80&repository=dsc-neo-itv2&category=integration), eller lägg till `https://github.com/Casca80/dsc-neo-itv2` som ett anpassat repository av typen Integration. Välj Installera. Dashboardkortet följer med och registreras automatiskt när en panel har konfigurerats och integrationen laddats.
+2. Vid manuell installation: packa upp zipfilen och kopiera mappen `custom_components/dsc_neo_itv2/` till `/config/custom_components/dsc_neo_itv2/`. Kontrollera att manifest.json ligger på rätt nivå.
 3. Undanta tjänsteanrop från historiken, eftersom de kan innehålla larmkoder. Lägg till i `configuration.yaml`, eller slå ihop med befintlig `recorder:`:
 
 ```yaml
@@ -132,9 +133,9 @@ Byt namn på integrationens post, till exempel till "Sommarhuset": **Enheter och
 
 Displaykortet är inte en del av LawPauls integration. Det visar status och har bara bläddringsknappar. Larmet styrs med Home Assistants egen larmpanel.
 
-1. [Installera DSC LCD via Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Casca80&repository=dsc-lcd-card&category=plugin). Kortet finns i [eget repository](https://github.com/Casca80/dsc-lcd-card). Marketplace hanterar filen och resursen när dashboardresurser hanteras via gränssnittet.
-2. Uppdatera webbläsaren. Har du sedan tidigare installerat kortet manuellt, ta bort den gamla resursen `/local/dsc-lcd-card.js` (inklusive eventuell versionsparameter) för att undvika dubbelladdning.
-3. Redigera kontrollpanelen och välj **Lägg till kort > DSC LCD**. Alternativt anger du:
+1. Installera eller uppdatera integrationen till Rev2. När minst en panel är konfigurerad och integrationen är laddad registreras det medföljande DSC LCD v1.2.0 automatiskt. Vid uppdatering av en befintlig integration behöver Home Assistant startas om.
+2. Uppdatera webbläsaren (Ctrl+F5). Om kortet redan installerats via det separata DSC LCD-repot, avinstallera endast den separata **Dashboard**-installationen när Rev2 är laddad. Har du en gammal manuellt registrerad JavaScript-resurs för kortet, ta bort just den resursen, inte själva korten i kontrollpanelen. Ladda inte båda versionerna samtidigt.
+3. Redigera kontrollpanelen och välj **Lägg till kort > DSC LCD**. Välj larmområde i redigeraren, eller lämna tomt för samtliga områden på en panel. Vill du välja en panel med flera områden kan du slå på **Visa alla områden på vald panel**. Alternativt anger du:
 
 ```yaml
 type: custom:dsc-lcd-card
@@ -151,7 +152,15 @@ states:
   - arm_away
 ```
 
-Displaykortet hittar områden och sektioner själv. Finns flera DSC-larm i samma Home Assistant, ange ett av larmets områden som `entity` i displaykortet.
+Displaykortet hittar områden och sektioner själv. Väljer du ett område visas dess egna sektioner och gemensamma sektioner som är tilldelade området. Sektioner från andra områden påverkar inte rotationen. YAML-exempel:
+
+```yaml
+type: custom:dsc-lcd-card
+entity: alarm_control_panel.mitt_omrade
+all_areas: false
+```
+
+Sätt `all_areas: true` för att visa alla områden på den valda panelen. Utan `entity` visas alla områden om installationen har en enda panel. Det [separata kort-repot](https://github.com/Casca80/dsc-lcd-card) finns kvar för äldre integrationsversioner; det behövs inte tillsammans med Rev2.
 
 Klar och Tillkopplat gäller området som visas. Fel och nätspänning gäller hela larmet. En sektion som öppnas visas direkt. I viloläge växlar displayen mellan första området och alla öppna sektioner, och ett område som larmar visas alltid först. Bläddring avslutas efter 60 sekunder.
 
@@ -174,7 +183,7 @@ Två sensorer beskriver den senaste händelsen i klartext:
 
 Så här skickar du dem till en telefon med Home Assistant-appen:
 
-1. Kopiera mappen `blueprints/automation/dsc_neo_itv2/` till `/config/blueprints/automation/dsc_neo_itv2/`.
+1. [Importera notismallen med ett klick](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCasca80%2Fdsc-neo-itv2%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fdsc_neo_itv2%2Flarmnotis.yaml). Den är valfri och skapar inga aktiva automationer förrän du själv konfigurerar dem.
 2. Gå till **Inställningar > Automationer och scener > Mallar** (Blueprints). Syns inte mallen, ladda om sidan.
 3. Skapa en automation från **DSC Neo: skicka larmhändelse till mobilen**. Välj sensor och telefon.
 4. Skapa en till för den andra sensorn om du vill ha båda. Lämna personfältet tomt för sektionslarm, så skickas de även när någon är hemma.
@@ -215,7 +224,7 @@ Dela aldrig integrations-ID, nycklar eller koder när du ber om hjälp.
 
 ## Uppdatera och ta bort
 
-**Uppdatera:** säkerhetskopiera mappen, ersätt den med den nya versionen och starta om. En ny version från LawPaul innehåller inte ändringarna nedan.
+**Uppdatera:** säkerhetskopiera installationen och uppdatera från integrationsrepot i Marketplace. Starta om Home Assistant vid begäran och uppdatera webbläsaren för det inbyggda kortet. En ny version från LawPaul innehåller inte ändringarna nedan.
 
 **Ta bort:** ta bort integrationen under Enheter och tjänster, radera mappen och starta om. Återställ sedan de ursprungliga värdena i **din valda grupp** i panelen.
 
