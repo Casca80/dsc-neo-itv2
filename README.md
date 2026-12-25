@@ -11,7 +11,7 @@ Den här AI-assisterade revisionen (`1.0.0+rev1`) bygger på [LawPauls HA_DSC_Ne
 - Till- och frånkoppling per område med individuell användarkod (4 eller 6 siffror).
 - Visning av status, öppna sektioner, fel, larm och in-/utpasseringsfördröjning.
 - Förbättrad statusuppdatering, återanslutning och hantering av områdes- och sektionsnamn.
-- Svenskt LCD-inspirerat Lovelace-kort för statusvisning och bläddring.
+- Svenskt LCD-inspirerat Lovelace-kort för statusvisning och bläddring, [kan installeras separat via Marketplace](https://github.com/Casca80/dsc-lcd-card).
 - Textsensorer för senaste till-/frånkoppling och sektionslarm, med anläggningsnamn, område och tid samt användaruppgift när panelen rapporterar den.
 - Valfri blueprint för mobilnotiser via Home Assistant.
 

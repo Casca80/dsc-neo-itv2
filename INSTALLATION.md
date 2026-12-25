@@ -132,9 +132,9 @@ Byt namn på integrationens post, till exempel till "Sommarhuset": **Enheter och
 
 Displaykortet är inte en del av LawPauls integration. Det visar status och har bara bläddringsknappar. Larmet styrs med Home Assistants egen larmpanel.
 
-1. Kopiera `www/dsc-lcd-card.js` till `/config/www/`. Skapades mappen `www` nu, starta om Home Assistant.
-2. Lägg till resursen `/local/dsc-lcd-card.js?v=1.1.0` som JavaScript-modul under **Inställningar > Kontrollpaneler > Resurser**. Höj siffran varje gång filen byts ut.
-3. Lägg till displaykortet:
+1. [Installera DSC LCD via Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Casca80&repository=dsc-lcd-card&category=plugin). Kortet finns i [eget repository](https://github.com/Casca80/dsc-lcd-card). Marketplace hanterar filen och resursen när dashboardresurser hanteras via gränssnittet.
+2. Uppdatera webbläsaren. Har du sedan tidigare installerat kortet manuellt, ta bort den gamla resursen `/local/dsc-lcd-card.js` (inklusive eventuell versionsparameter) för att undvika dubbelladdning.
+3. Redigera kontrollpanelen och välj **Lägg till kort > DSC LCD**. Alternativt anger du:
 
 ```yaml
 type: custom:dsc-lcd-card
