@@ -118,6 +118,11 @@ class ActivityTracker:
     def command_sent(self, partition: int, arm: bool) -> None:
         self._commands[(partition, arm)] = time.monotonic()
 
+    @callback
+    def trial_command_failed(self, partition: int, arm: bool) -> None:
+        """A correlated rejection must not label a later physical action as HA."""
+        self._commands.pop((partition, arm), None)
+
     def _own_command(self, partition: int, arm: bool) -> bool:
         sent = self._commands.get((partition, arm))
         return sent is not None and time.monotonic() - sent <= COMMAND_WINDOW
@@ -164,6 +169,16 @@ class ActivityTracker:
     def _arming_done(self, partition: int) -> None:
         pending = self._pending.pop(partition, None)
         if pending:
+            if pending.mode == int(ArmingMode.UserArm):
+                # The trial's UserArm request is not a final mode. Do not send
+                # a misleading away notification if the panel never confirmed
+                # whether it chose Stay or Away.
+                part = self._c.partitions.get(partition)
+                if (not part or not part.status_received or not part.is_armed
+                        or part.is_exit_delay
+                        or part.arming_mode not in (int(ArmingMode.StayArm), int(ArmingMode.AwayArm))):
+                    return
+                pending.mode = part.arming_mode
             pending.when = dt_util.now()
             self._commit_arming(partition, pending)
 

@@ -205,3 +205,39 @@ set_date_time:
       required: false
       selector:
         datetime:
+
+keypad_trial:
+  name: Keypad (experimental)
+  description: >
+    Used by the bundled DSC LCD card when trial_keypad is on. Waits for the
+    panel's own answer. "arm" lets the panel choose Stay or Away, "quick" arms
+    without a code and only works if the panel allows it, "exit" starts Quick
+    Exit on an armed area.
+  fields:
+    entry_id:
+      name: Config entry
+      description: The DSC Neo integration.
+      required: true
+      selector:
+        config_entry:
+          integration: dsc_neo_itv2
+    partitions:
+      name: Partitions
+      description: List of partition numbers (1-8).
+      required: true
+      example: "[1]"
+      selector:
+        object:
+    mode:
+      name: Mode
+      description: What to request.
+      required: true
+      selector:
+        select:
+          options: ["arm", "disarm", "exit", "quick"]
+    code:
+      name: Code
+      description: Four-digit user code. Required for arm and disarm, not used otherwise.
+      selector:
+        text:
+          type: password

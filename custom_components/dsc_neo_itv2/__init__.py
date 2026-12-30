@@ -48,6 +48,7 @@ PLATFORMS: list[Platform] = [
 
 SERVICE_BYPASS_ZONE = "bypass_zone"
 SERVICE_QUICK_EXIT = "quick_exit"
+SERVICE_KEYPAD_TRIAL = "keypad_trial"
 SERVICE_ACTIVATE_FAP = "activate_fap"
 SERVICE_RELOAD_PANEL_CONFIG = "reload_panel_config"
 SERVICE_SENSOR_RESET = "sensor_reset"
@@ -68,6 +69,13 @@ _BYPASS_ZONE_SCHEMA = vol.Schema({
 _QUICK_EXIT_SCHEMA = vol.Schema({
     vol.Required("entry_id"): cv.string,
     vol.Optional("partition", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=8)),
+})
+
+_KEYPAD_TRIAL_SCHEMA = vol.Schema({
+    vol.Required("entry_id"): cv.string,
+    vol.Required("partitions"): vol.All([vol.All(vol.Coerce(int), vol.Range(min=1, max=8))], vol.Length(min=1, max=8)),
+    vol.Required("mode"): vol.In(["arm", "disarm", "exit", "quick"]),
+    vol.Optional("code", default=""): cv.string,
 })
 
 _ACTIVATE_FAP_SCHEMA = vol.Schema({
@@ -198,6 +206,14 @@ async def _service_bypass_zone(call: ServiceCall) -> None:
         raise HomeAssistantError(str(exc)) from exc
 
 
+async def _service_keypad_trial(call: ServiceCall) -> None:
+    coord = _get_coordinator(call.hass, call.data["entry_id"])
+    try:
+        await coord.keypad_trial.execute(call.data["partitions"], call.data["mode"], call.data.get("code", ""))
+    except RuntimeError as exc:
+        raise HomeAssistantError(str(exc)) from exc
+
+
 async def _service_quick_exit(call: ServiceCall) -> None:
     coord = _get_coordinator(call.hass, call.data["entry_id"])
     try:
@@ -283,6 +299,10 @@ def _async_register_services(hass: HomeAssistant) -> None:
         schema=_BYPASS_ZONE_SCHEMA,
     )
     hass.services.async_register(
+        DOMAIN, SERVICE_KEYPAD_TRIAL, _service_keypad_trial,
+        schema=_KEYPAD_TRIAL_SCHEMA,
+    )
+    hass.services.async_register(
         DOMAIN, SERVICE_QUICK_EXIT, _service_quick_exit,
         schema=_QUICK_EXIT_SCHEMA,
     )
@@ -312,6 +332,7 @@ def _async_unregister_services(hass: HomeAssistant) -> None:
     for svc in (
         SERVICE_BYPASS_ZONE,
         SERVICE_QUICK_EXIT,
+        SERVICE_KEYPAD_TRIAL,
         SERVICE_ACTIVATE_FAP,
         SERVICE_RELOAD_PANEL_CONFIG,
         SERVICE_SENSOR_RESET,

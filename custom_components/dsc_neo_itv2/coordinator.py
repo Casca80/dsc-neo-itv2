@@ -103,6 +103,7 @@ from .repairs import (
 )
 from .storage import CachedPanelConfig, PanelConfigStore
 from .zone_definitions import is_fire_zone
+from .keypad_trial import KeypadTrial
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -257,6 +258,7 @@ class DscNeoCoordinator:
 
         self._server: ITv2Server | None = None
         self._active_conn: ITv2Connection | None = None
+        self.keypad_trial = KeypadTrial(self)
         self._tasks: set[asyncio.Task] = set()
         self._stop_event_unsub = None
         # Persistent storage for installer-mode-derived data.
@@ -1333,6 +1335,8 @@ class DscNeoCoordinator:
     @callback
     def _handle_notification(self, event: Notification) -> None:
         msg = event.decoded
+        if self.keypad_trial.response(msg):
+            return
         # MultipleMessagePacket: expand and dispatch each sub-message
         # recursively so they're processed exactly as if the panel had
         # sent them individually.
@@ -1666,8 +1670,8 @@ class DscNeoCoordinator:
             })
         self._send_partition_signal(part.number)
         self.activity.arm_disarm(msg.partition, msg.arm_mode, msg.user_id, msg.method)
-        if not part.is_armed:
-            self.request_status()  # clears an ended alarm at once
+        if not part.is_armed or msg.arm_mode == int(ArmingMode.UserArm):
+            self.request_status()  # actual panel mode after UserArm, never infer from the browser
 
     @callback
     def _update_zones(self, msg: ModuleZoneStatus) -> None:

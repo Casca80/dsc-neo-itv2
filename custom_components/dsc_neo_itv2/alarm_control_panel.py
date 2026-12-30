@@ -128,6 +128,8 @@ class DscNeoPartitionEntity(AlarmControlPanelEntity):
             return AlarmControlPanelState.ARMING
         if part.is_armed:
             mode = part.arming_mode
+            if mode == int(ArmingMode.UserArm):
+                return AlarmControlPanelState.ARMING
             if mode in (
                 int(ArmingMode.StayArm),
                 int(ArmingMode.StayArmWithNoEntryDelay),
