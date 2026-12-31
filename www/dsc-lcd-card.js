@@ -1,4 +1,4 @@
-/* DSC LCD-kort för Home Assistant, v1.4.0. Inga externa beroenden.
+/* DSC LCD-kort för Home Assistant, v1.4.1. Inga externa beroenden.
  *
  * Visar status för alla larmområden och sektioner från integrationen dsc_neo_itv2.
  * Minimal visar status. Full är en grafisk HS2LCD med knappsats.
@@ -373,7 +373,7 @@
 
     unused(number) { return this._hass?.states?.[this.zoneIds.get(number)]?.attributes?.zone_definition === 0; }
 
-    static zoneLabel(text) { return String(text ?? "").replace(/^.*?Zone\s+\d+\s+/i, "").trim(); }
+    static zoneLabel(text) { return String(text ?? "").replace(/^(?:.*?Zone\s+|\s*Z)\d+\s+/i, "").replace(/\s+/g, " ").trim(); }
 
     zonePage(number, online) {
       const s = this._hass?.states?.[this.zoneIds.get(number)], a = s?.attributes || {};
