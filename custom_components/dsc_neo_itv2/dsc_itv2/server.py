@@ -253,15 +253,17 @@ class ITv2Server:
         # Stop accepting new sockets
         if self._server is not None:
             self._server.close()
-            with contextlib.suppress(Exception):
-                await self._server.wait_closed()
-            self._server = None
-        # Close all live connections
+        # Close all live connections before waiting: since Python 3.12
+        # wait_closed() blocks until every accepted connection is gone.
         live = list(self._connections)
         for conn in live:
             with contextlib.suppress(Exception):
-                await conn.close()
+                await asyncio.wait_for(conn.close(), 5)
         self._connections.clear()
+        if self._server is not None:
+            with contextlib.suppress(Exception):
+                await asyncio.wait_for(self._server.wait_closed(), 5)
+            self._server = None
         _LOGGER.info("ITv2 server stopped")
 
     async def connections(self) -> AsyncIterator[ITv2Connection]:
