@@ -470,6 +470,12 @@ class DscNeoCoordinator:
 
     async def _reload_pull(self, conn: ITv2Connection) -> None:
         """One-shot installer-mode re-read triggered by the reload button."""
+        fields = (
+            "zone_definitions", "partition_enabled", "zone_partition_assignment",
+            "zone_labels", "partition_labels", "pgm_types", "pgm_partition_assignment",
+        )
+        previous = {name: dict(getattr(self, name)) for name in fields}
+        had_config = self.has_panel_config
         try:
             _LOGGER.info("Manual reload: clearing cache + re-reading panel config")
             self.zone_definitions.clear()
@@ -488,6 +494,13 @@ class DscNeoCoordinator:
             raise
         except Exception:  # pragma: no cover (best-effort)
             _LOGGER.exception("Manual reload failed")
+        finally:
+            # A failed read must not expose every zone: keep the last good config.
+            if had_config and not self.has_panel_config:
+                for name, value in previous.items():
+                    setattr(self, name, value)
+                self.has_panel_config = True
+                _LOGGER.warning("Panel config not re-read; keeping the previous one")
 
     # ---- helpers ----
 
@@ -1070,6 +1083,11 @@ class DscNeoCoordinator:
             # Drop entities for any zone/partition that was previously enabled
             # but is now disabled in the freshly-read panel config.
             self.async_prune_stale_entities()
+            # Zones enabled since the last read are already known from the
+            # status pull, so announce them here. The platforms skip duplicates.
+            for zone_no in sorted(self.zones):
+                if self.is_zone_enabled(zone_no):
+                    self._send_new_zone_signal(zone_no)
             # Wake any already-existing entities so their `available`
             # property re-evaluates against the freshly-loaded enable
             # bitmap. Without this, entities for newly-disabled zones
