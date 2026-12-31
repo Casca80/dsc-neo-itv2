@@ -2,7 +2,7 @@
 
 En lokal integration för DSC PowerSeries Neo via ITv2 och TL280-familjens kommunikatorer, utan molntjänst för Home Assistants anslutning.
 
-Den här AI-assisterade revisionen (`1.0.0+rev4`) bygger på [LawPauls HA_DSC_Neo_ITv2 v1.0.0](https://github.com/LawPaul/HA_DSC_Neo_ITv2/tree/776b170f23bad76428bbe141bccb2d92e04eceec), men är inte granskad eller godkänd av originalets utvecklare.
+Den här AI-assisterade revisionen (`1.0.0+rev5`) bygger på [LawPauls HA_DSC_Neo_ITv2 v1.0.0](https://github.com/LawPaul/HA_DSC_Neo_ITv2/tree/776b170f23bad76428bbe141bccb2d92e04eceec), men är inte granskad eller godkänd av originalets utvecklare.
 
 ## Funktioner
 
@@ -19,7 +19,9 @@ En separat, ledig ITv2-session gör det möjligt att använda integrationen para
 
 ## Kompatibilitet och installation
 
-Tidigare revision är provad med DSC HS2016, TL280 firmware 5.62, två områden och Home Assistant 2026.12.3. Rev4:s nya grafiska panel, fellista och tillkoppling utan kod är testade i simulering, inte ännu på en riktig installation.
+Tidigare revision är provad med DSC HS2016, TL280 firmware 5.62, två områden och Home Assistant 2026.12.3. Rev4:s nya grafiska panel, fellista och tillkoppling utan kod är testade i simulering, inte ännu på en riktig installation. Detsamma gäller rättningarna i Rev5.
+
+**Rev5:** nya sektioner syns direkt efter **Reload panel config**, den förra sektionslistan behålls om läsningen misslyckas, och omladdning av integrationen låser sig inte medan panelen är ansluten. Tryck på **Reload panel config** efter varje ändring av panelens programmering, se [installationsguiden](INSTALLATION.md#efter-ändringar-i-panelens-programmering).
 
 [![Installera DSC Neo ITv2 via Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Casca80&repository=dsc-neo-itv2&category=integration)
 

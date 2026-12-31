@@ -31,6 +31,7 @@ Paketet innehåller inga koder, nycklar, integrations-ID eller namn från någon
 - **Provat på riktigt:** anslutning, sektioner, områden samt till- och frånkoppling med kod.
 - **Bara provat i simulering:** texten vid sektionslarm.
 - **Rev4:** grafisk panel, fellista och tillkoppling utan kod testade i simulering. Inte ännu verifierat på en riktig installation.
+- **Rev5:** rättningarna av omläsning och omladdning är testade i simulering. Inte ännu verifierade på en riktig installation.
 - **Inte provat:** förstagångsinstallation av just det här paketet i en tom Home Assistant, och notismallen.
 
 ## 1. Förberedelser
@@ -125,6 +126,16 @@ Installatörskoden behövs för att läsa sektionstyper och vilka sektioner som 
 
 Koderna sparas i Home Assistants interna lagring och följer med i säkerhetskopior. Skydda dem.
 
+### Efter ändringar i panelens programmering
+
+Integrationen läser sektionstyper och områden vid första anslutningen och använder sedan en sparad kopia. Ändrar du programmeringen, till exempel med DLS, märker integrationen det inte själv.
+
+1. Avsluta DLS-anslutningen och se till att larmet är frånkopplat. Panelen går kort in i programmeringsläge.
+2. Tryck på knappen **Reload panel config** på panelens enhet i Home Assistant.
+3. Kontrollera sektionerna. Sektioner med typ `000` tas bort och nya läggs till.
+
+Misslyckas läsningen behålls den förra listan. Försök igen när panelen är ansluten. I Rev4 och äldre behöver integrationen också laddas om för att nya sektioner ska synas.
+
 ### Ge anläggningen ett namn
 
 Byt namn på integrationens post, till exempel till "Sommarhuset": **Enheter och tjänster > DSC PowerSeries Neo (ITv2) > menyn vid posten > Byt namn**. Namnet inleder alla texter i textsensorerna, så att notiser från flera anläggningar går att skilja åt. Så länge namnet börjar med "DSC Neo" används Home Assistants eget platsnamn.
@@ -133,8 +144,8 @@ Byt namn på integrationens post, till exempel till "Sommarhuset": **Enheter och
 
 Displaykortet är inte en del av LawPauls ursprungliga integration. Välj Minimal för status och bläddring eller Full för status och HS2LCD-inspirerad knappsats.
 
-1. Installera eller uppdatera integrationen till Rev4. När minst en panel är konfigurerad och integrationen är laddad registreras det medföljande DSC LCD v1.4.0 automatiskt. Vid uppdatering av en befintlig integration behöver Home Assistant startas om.
-2. Uppdatera webbläsaren (Ctrl+F5). Om kortet redan installerats via det separata DSC LCD-repot, avinstallera endast den separata **Dashboard**-installationen när Rev4 är laddad. Har du en gammal manuellt registrerad JavaScript-resurs för kortet, ta bort just den resursen, inte själva korten i kontrollpanelen. Ladda inte båda versionerna samtidigt.
+1. Installera eller uppdatera integrationen till Rev4 eller senare. När minst en panel är konfigurerad och integrationen är laddad registreras det medföljande DSC LCD v1.4.0 automatiskt. Vid uppdatering av en befintlig integration behöver Home Assistant startas om.
+2. Uppdatera webbläsaren (Ctrl+F5). Om kortet redan installerats via det separata DSC LCD-repot, avinstallera endast den separata **Dashboard**-installationen när Rev4 eller senare är laddad. Har du en gammal manuellt registrerad JavaScript-resurs för kortet, ta bort just den resursen, inte själva korten i kontrollpanelen. Ladda inte båda versionerna samtidigt.
 3. Redigera kontrollpanelen och välj **Lägg till kort > DSC LCD**. Välj larmområde i redigeraren, eller lämna tomt för samtliga områden på en panel. Vill du välja en panel med flera områden kan du slå på **Visa alla områden på vald panel**. Alternativt anger du:
 
 ```yaml
@@ -174,7 +185,7 @@ Välj **Layout: Full – LCD och knappsats** för att få knappsatsen. Du kan ä
 
 Som standard slår du en kod med 4 eller 6 siffror och bekräftar med `*`. Enbart kod larmar då på i bortaläge.
 
-**Experimentellt:** med `trial_keypad: true` i YAML skickas en fyrsiffrig kod direkt, utan bekräftelse, och panelen får själv välja hemma eller borta. Det kräver integrationen Rev4. Att larma på utan kod kräver också att snabbtillkoppling är tillåten i panelen ([015] alternativ 4). Funktionen tar emot högst 128 kommandon, sedan måste integrationen startas om.
+**Experimentellt:** med `trial_keypad: true` i YAML skickas en fyrsiffrig kod direkt, utan bekräftelse, och panelen får själv välja hemma eller borta. Det kräver integrationen Rev4 eller senare. Att larma på utan kod kräver också att snabbtillkoppling är tillåten i panelen ([015] alternativ 4). Funktionen tar emot högst 128 kommandon, sedan måste integrationen startas om.
 
 Vid blandat läge, där några områden är på och andra av, tar knappsatsen inte emot någon kod. Använd då ett kort per område.
 
@@ -240,6 +251,7 @@ Meddela larmcentralen före skarpa prov, och när du är klar. Prova aldrig bran
 | `handshaking`, sedan `failed` | Krypteringsnyckeln. Den har 32 hexadecimala tecken |
 | Tappar kontakten med några minuters mellanrum | Att ingen annan tjänst använder samma grupp |
 | Alla sektioner visas, även oanvända | Installatörskoden saknas. Lägg till den och tryck på "Reload panel config" |
+| Sektioner stämmer inte efter ändring i DLS | Tryck på "Reload panel config" med larmet frånkopplat |
 | Till- eller frånkoppling händer inte | Koden och dess behörighet till området |
 
 Dela aldrig integrations-ID, nycklar eller koder när du ber om hjälp.
@@ -252,7 +264,15 @@ Dela aldrig integrations-ID, nycklar eller koder när du ber om hjälp.
 
 ## Ändringar jämfört med LawPauls v1.0.0
 
-Jämfört med commit `776b170f23bad76428bbe141bccb2d92e04eceec`. Sju filer är ändrade och en är ny (`activity.py`). Övriga filer i integrationen är identiska med originalet. Alla ändringar är daterade 2026-12-24.
+Jämfört med commit `776b170f23bad76428bbe141bccb2d92e04eceec`. Tabellerna nedan beskriver ändringarna från 2026-12-24. Rev5 beskrivs först. Övriga senare ändringar finns i repots historik.
+
+### Rev5, 2026-12-31
+
+| Fil | Ändring | Tidigare |
+|---|---|---|
+| `coordinator.py` | Nya sektioner får entiteter direkt efter "Reload panel config" | Krävde omladdning av integrationen |
+| `coordinator.py` | Misslyckad omläsning behåller den förra konfigurationen | Alla sektioner kunde visas |
+| `dsc_itv2/server.py` | Öppna anslutningar stängs innan servern väntas in, med tidsgräns | Omladdning kunde låsa sig tills panelen släppte anslutningen |
 
 ### `coordinator.py`
 
@@ -294,7 +314,7 @@ Jämfört med commit `776b170f23bad76428bbe141bccb2d92e04eceec`. Sju filer är �
 |---|---|
 | Guiden visar alla fyra integrationsgrupperna och varnar för upptagna grupper | Visade bara grupp 1 |
 | Hjälptexterna säger att en sparad PIN inte används för till- och frånkoppling | Sa att den användes |
-| Versionen är `1.0.0+rev1`. LawPauls ärendelänk och kontaktuppgift är borttagna, så att fel i den här versionen inte rapporteras till LawPaul | `1.0.0` |
+| Versionen har tillägget `+rev`, nu `1.0.0+rev5`. LawPauls ärendelänk och kontaktuppgift är borttagna, så att fel i den här versionen inte rapporteras till LawPaul | `1.0.0` |
 
 ### Kända begränsningar som inte är åtgärdade
 
